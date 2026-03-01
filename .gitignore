@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.env
+
+# AI / 模型
+models/
+*.gguf
+
+# logs
+*.log
+
+# system
+.DS_Store
+Thumbs.db

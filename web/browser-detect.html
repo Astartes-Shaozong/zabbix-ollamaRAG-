@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>浏览器环境检测</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap');
+:root{
+  --accent:#0078d4;--accent-h:#006ac1;--accent-lt:#e8f2fc;
+  --bg:#f3f3f3;--surface:#ffffff;--surface2:#fafafa;
+  --bd:#e0e0e0;--bd2:#c8c8c8;
+  --tx1:#1a1a1a;--tx2:#606060;--tx3:#999;
+  --green:#107c10;--gbg:#dff0d8;
+  --red:#c42b1c;--rbg:#fde7e9;
+  --yel:#7a5c00;--ybg:#fff4ce;
+  --sh:0 1px 3px rgba(0,0,0,.08);
+  --r:4px;--rl:8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:14px;}
+body{background:var(--bg);color:var(--tx1);font-family:'Noto Sans SC','Segoe UI',system-ui,sans-serif;font-weight:400;line-height:1.5;min-height:100vh;}
+
+/* LOADING */
+#ld{position:fixed;inset:0;background:#fff;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .3s,visibility .3s;}
+#ld.hide{opacity:0;visibility:hidden;}
+.ld-logo{width:44px;height:44px;background:var(--accent);display:flex;align-items:center;justify-content:center;}
+.ld-label{font-size:13px;color:var(--tx2);}
+.ld-bar{width:200px;height:2px;background:var(--bd);overflow:hidden;}
+.ld-fill{height:100%;background:var(--accent);animation:lbar 1.6s ease-out forwards;}
+@keyframes lbar{from{width:0}to{width:100%}}
+
+/* TITLEBAR */
+.tb{background:var(--surface);border-bottom:1px solid var(--bd);padding:0 24px;display:flex;align-items:center;gap:12px;height:48px;position:sticky;top:0;z-index:100;box-shadow:var(--sh);}
+.tb-icon{width:22px;height:22px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tb-title{font-size:14px;font-weight:600;color:var(--tx1);}
+.tb-sep{width:1px;height:16px;background:var(--bd);}
+.tb-sub{font-size:12px;color:var(--tx3);}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.dot-g{width:7px;height:7px;border-radius:50%;background:var(--green);}
+.tb-online{font-size:12px;color:var(--tx2);}
+#ltime{font-size:12px;color:var(--tx3);}
+
+/* PAGE */
+.pg{max-width:1200px;margin:0 auto;padding:20px 20px 48px;}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.ph h1{font-size:20px;font-weight:600;}
+.ph p{font-size:12px;color:var(--tx3);margin-top:2px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:background .15s;}
+.btn:hover{background:var(--accent-h);}
+.btn svg{width:13px;height:13px;}
+
+/* GRID */
+.g{display:grid;gap:12px;margin-bottom:12px;}
+.g3{grid-template-columns:repeat(3,1fr);}
+.g2{grid-template-columns:1fr 1fr;}
+.g1{grid-template-columns:1fr;}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh);animation:cin .3s ease both;}
+@keyframes cin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card:nth-child(1){animation-delay:.04s}.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.12s}
+.card:nth-child(4){animation-delay:.16s}.card:nth-child(5){animation-delay:.20s}.card:nth-child(6){animation-delay:.24s}
+.card:nth-child(7){animation-delay:.28s}
+.ch{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--bd);background:var(--surface2);}
+.ch-ico{width:28px;height:28px;background:var(--accent-lt);border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ch-ico svg{width:15px;height:15px;color:var(--accent);}
+.ch-title{font-size:13px;font-weight:600;color:var(--tx1);}
+
+/* HERO */
+.hrow{display:flex;border-bottom:1px solid var(--bd);}
+.hi{flex:1;padding:14px 16px;border-right:1px solid var(--bd);}
+.hi:last-child{border-right:none;}
+.hv{font-size:20px;font-weight:600;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hl{font-size:11px;color:var(--tx3);margin-top:2px;text-transform:uppercase;letter-spacing:.04em;}
+
+/* DATA */
+.dl{padding:4px 0;}
+.di{display:flex;align-items:center;padding:8px 16px;gap:12px;border-bottom:1px solid #f5f5f5;transition:background .1s;}
+.di:last-child{border-bottom:none;}
+.di:hover{background:var(--surface2);}
+.dk{font-size:12px;color:var(--tx2);min-width:136px;flex-shrink:0;}
+.dv{font-size:13px;color:var(--tx1);font-weight:500;word-break:break-all;}
+.dv.ac{color:var(--accent);}
+
+/* UA */
+.ua-w{padding:12px 16px;}
+.ua-t{background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:10px 12px;font-family:'Consolas','Courier New',monospace;font-size:11px;color:var(--tx2);line-height:1.7;word-break:break-all;max-height:68px;overflow-y:auto;}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:2px;font-size:11px;font-weight:500;white-space:nowrap;}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;}
+.by{background:var(--gbg);color:var(--green);}
+.bn{background:var(--rbg);color:var(--red);}
+.bk{background:var(--ybg);color:var(--yel);}
+
+/* PLUGIN */
+.pg2{display:grid;grid-template-columns:1fr 1fr;padding:10px 12px;gap:6px;}
+.pi{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid var(--bd);border-radius:var(--r);background:var(--surface2);gap:8px;}
+.pn{font-size:12px;color:var(--tx2);font-weight:500;}
+
+/* HTML5 */
+.h5g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 16px;}
+.h5i{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border:1px solid var(--bd);border-radius:var(--r);background:var(--surface2);gap:6px;}
+.h5n{font-size:11px;color:var(--tx2);font-weight:500;flex:1;}
+
+/* SCREEN VIS */
+.svis{display:flex;align-items:center;justify-content:center;padding:8px 12px;flex-direction:column;gap:4px;}
+.sframe{border:2px solid var(--accent);background:var(--accent-lt);border-radius:2px;display:flex;align-items:center;justify-content:center;min-width:60px;min-height:38px;}
+.slbl{font-size:9px;color:var(--accent);font-weight:700;letter-spacing:.5px;}
+.sv-lbl{font-size:10px;color:var(--tx3);}
+
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px;}
+
+@media(max-width:960px){
+  .g3{grid-template-columns:1fr 1fr;}
+  .h5g{grid-template-columns:repeat(3,1fr);}
+}
+@media(max-width:640px){
+  .g3,.g2{grid-template-columns:1fr;}
+  .pg2,.h5g{grid-template-columns:1fr 1fr;}
+  .hrow{flex-direction:column;}
+  .hi{border-right:none;border-bottom:1px solid var(--bd);}
+  .pg{padding:12px 12px 40px;}
+}
+</style>
+</head>
+<body>
+
+<div id="ld">
+  <div class="ld-logo">
+    <svg viewBox="0 0 20 20" width="22" height="22" fill="none">
+      <rect x="1" y="1" width="8" height="8" fill="white"/>
+      <rect x="11" y="1" width="8" height="8" fill="white" opacity=".75"/>
+      <rect x="1" y="11" width="8" height="8" fill="white" opacity=".75"/>
+      <rect x="11" y="11" width="8" height="8" fill="white" opacity=".5"/>
+    </svg>
+  </div>
+  <div class="ld-label">正在检测浏览器环境...</div>
+  <div class="ld-bar"><div class="ld-fill"></div></div>
+</div>
+
+<div class="tb">
+  <div class="tb-icon">
+    <svg viewBox="0 0 20 20" width="14" height="14" fill="none">
+      <rect x="1" y="1" width="8" height="8" fill="white"/>
+      <rect x="11" y="1" width="8" height="8" fill="white" opacity=".75"/>
+      <rect x="1" y="11" width="8" height="8" fill="white" opacity=".75"/>
+      <rect x="11" y="11" width="8" height="8" fill="white" opacity=".5"/>
+    </svg>
+  </div>
+  <span class="tb-title">浏览器环境检测</span>
+  <div class="tb-sep"></div>
+  <span class="tb-sub">Browser Environment Inspector</span>
+  <div class="tb-right">
+    <div class="dot-g"></div>
+    <span class="tb-online">已连接</span>
+    <div class="tb-sep"></div>
+    <span id="ltime">--:--:--</span>
+  </div>
+</div>
+
+<div class="pg">
+  <div class="ph">
+    <div>
+      <h1>系统环境报告</h1>
+      <p id="sdate">正在获取时间...</p>
+    </div>
+    <button class="btn" onclick="location.reload()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+      </svg>重新检测
+    </button>
+  </div>
+
+  <div class="g g3">
+    <div class="card">
+      <div class="ch"><div class="ch-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div><span class="ch-title">渲染内核</span></div>
+      <div class="hrow"><div class="hi"><div class="hv" id="engineName">—</div><div class="hl">内核</div></div><div class="hi"><div class="hv" id="engineVer">—</div><div class="hl">版本</div></div></div>
+      <div class="dl">
+        <div class="di"><span class="dk">内核类型</span><span class="dv" id="engineType">—</span></div>
+        <div class="di"><span class="dk">渲染引擎</span><span class="dv" id="renderEngine">—</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ch-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div><span class="ch-title">浏览器外壳</span></div>
+      <div class="hrow"><div class="hi"><div class="hv" id="bname">—</div><div class="hl">浏览器</div></div><div class="hi"><div class="hv" id="bver">—</div><div class="hl">外壳版本</div></div></div>
+      <div class="dl">
+        <div class="di"><span class="dk">油猴脚本管理器</span><span class="dv" id="tm">—</span></div>
+        <div class="di"><span class="dk">Cookie 支持</span><span class="dv" id="ckst">—</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ch-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><span class="ch-title">操作系统</span></div>
+      <div class="hrow"><div class="hi"><div class="hv" id="osname">—</div><div class="hl">系统</div></div><div class="hi"><div class="hv" id="osver">—</div><div class="hl">版本</div></div></div>
+      <div class="dl">
+        <div class="di"><span class="dk">系统位数</span><span class="dv" id="osbit">—</span></div>
+        <div class="di"><span class="dk">CPU 架构</span><span class="dv" id="cpu">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g g1">
+    <div class="card">
+      <div class="ch"><div class="ch-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><span class="ch-title">完整 User-Agent 字符串</span></div>
+      <div class="ua-w"><div class="ua-t" id="ua">正在获取...</div></div>
+    </div>
+  </div>
+
+  <div class="g g2">
+    <div class="card">
+      <div class="ch"><div class="ch-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><span class="ch-title">屏幕与显示参数</span></div>
+      <div style="display:flex;">
+        <div class="dl" style="flex:1;">
+          <div class="di"><span class="dk">屏幕分辨率</span><span class="dv ac" id="sres">—</span></div>
+          <div class="di"><span class="dk">可用工作区</span><span class="dv" id="savail">—</span></div>
+          <div class="di"><span class="dk">HTML 可见区域</span><span class="dv" id="vhtml">—</span></div>
+          <div class="di"><span class="dk">XHTML 可见区域</span><span class="dv" id="vxhtml">—</span></div>
+          <div class="di"><span class="dk">色盘深度</span><span class="dv" id="cdepth">—</span></div>
+          <div class="di"><span class="dk">屏幕 PPI</span><span class="dv ac" id="sppi">—</span></div>
+          <div class="di"><span class="dk">设备像素比</span><span class="dv" id="dpr">—</span></div>
+          <div class="di"><span class="dk">透明度效果 (CSS)</span><span class="dv" id="op">—</span></div>
+        </div>
+        <div class="svis">
+          <div class="sframe" id="sbox"><span class="slbl" id="sboxlbl">—</span></div>
+          <span class="sv-lbl">DISPLAY</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ch-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div><span class="ch-title">Cookie / Ajax / 本地存储</span></div>
+      <div class="dl">
+        <div class="di"><span class="dk">Cookie 状态</span><span class="dv" id="ckbadge">—</span></div>
+        <div class="di"><span class="dk">Cookie 内容</span><span class="dv" id="ckval" style="font-size:11px;font-family:monospace;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</span></div>
+        <div class="di"><span class="dk">Ajax (XHR)</span><span class="dv" id="ajax">—</span></div>
+        <div class="di"><span class="dk">CSS 过渡动画</span><span class="dv" id="csstrans">—</span></div>
+        <div class="di"><span class="dk">LocalStorage</span><span class="dv" id="ls">—</span></div>
+        <div class="di"><span class="dk">SessionStorage</span><span class="dv" id="ss">—</span></div>
+        <div class="di"><span class="dk">IndexedDB</span><span class="dv" id="idb">—</span></div>
+        <div class="di"><span class="dk">硬件并发数</span><span class="dv" id="hwc">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g g1">
+    <div class="card">
+      <div class="ch"><div class="ch-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><span class="ch-title">HTML5 特性支持</span></div>
+      <div class="h5g" id="h5"></div>
+    </div>
+  </div>
+
+  <div class="g g1">
+    <div class="card">
+      <div class="ch"><div class="ch-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22V12M12 12L4 7M12 12l8-5M4 7V17l8 5 8-5V7M4 7l8-5 8 5"/></svg></div><span class="ch-title">插件与媒体格式支持</span></div>
+      <div class="pg2" id="pg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const UA=navigator.userAgent;
+function tick(){document.getElementById('ltime').textContent=new Date().toTimeString().slice(0,8);}
+setInterval(tick,1000);tick();
+document.getElementById('sdate').textContent='检测时间：'+new Date().toLocaleString('zh-CN');
+
+function eng(){
+  let n='Unknown',v='?',t='Unknown',r='Unknown';
+  if(/servo\//i.test(UA)){n='Servo';t='Servo';r='Servo';const m=UA.match(/servo\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/goanna\//i.test(UA)){n='Goanna';t='Goanna';r='Goanna';const m=UA.match(/goanna\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/presto\//i.test(UA)){n='Presto';t='Presto';r='Presto';const m=UA.match(/presto\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/khtml/i.test(UA)&&!/like gecko/i.test(UA)){n='KHTML';t='KHTML';r='KHTML';const m=UA.match(/khtml\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/trident\//i.test(UA)){n='Trident';t='Trident (MSHTML)';r='MSHTML';const m=UA.match(/trident\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/edgehtml/i.test(UA)||(/edge\//i.test(UA)&&!/edg\//i.test(UA))){n='EdgeHTML';t='EdgeHTML';r='EdgeHTML';const m=UA.match(/edge\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/chrome|chromium|crios/i.test(UA)||/opr\//i.test(UA)){n='Blink';t='Blink (Chromium)';r='Blink';const m=UA.match(/chrome\/([\d]+)/i)||UA.match(/chromium\/([\d]+)/i);v=m?m[1]:'?';}
+  else if(/gecko\//i.test(UA)){n='Gecko';t='Gecko (Mozilla)';r='Gecko';const m=UA.match(/rv:([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/webkit\//i.test(UA)){n='WebKit';t='WebKit (Apple)';r='WebKit';const m=UA.match(/webkit\/([\d.]+)/i);v=m?m[1]:'?';}
+  return{n,v,t,r};
+}
+
+function br(){
+  let n='Unknown',v='?';
+  if(/micromessenger\//i.test(UA)){n='WeChat';const m=UA.match(/micromessenger\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/ucbrowser\//i.test(UA)){n='UC Browser';const m=UA.match(/ucbrowser\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/samsungbrowser\//i.test(UA)){n='Samsung Internet';const m=UA.match(/samsungbrowser\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/palemoon\//i.test(UA)){n='Pale Moon';const m=UA.match(/palemoon\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/basilisk\//i.test(UA)){n='Basilisk';const m=UA.match(/basilisk\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/waterfox\//i.test(UA)){n='Waterfox';const m=UA.match(/waterfox\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/librewolf\//i.test(UA)){n='LibreWolf';const m=UA.match(/librewolf\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/vivaldi\//i.test(UA)){n='Vivaldi';const m=UA.match(/vivaldi\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(typeof navigator.brave!=='undefined'){n='Brave';const m=UA.match(/chrome\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/opr\//i.test(UA)){n='Opera';const m=UA.match(/opr\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/opera\//i.test(UA)){n='Opera (旧版)';const m=UA.match(/version\/([\d.]+)/i)||UA.match(/opera\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/edg\/([\d]+)/i.test(UA)&&!/edgehtml/i.test(UA)){n='Microsoft Edge';const m=UA.match(/edg\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/edge\//i.test(UA)){n='Edge (Legacy)';const m=UA.match(/edge\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/msie /i.test(UA)){n='Internet Explorer';const m=UA.match(/msie ([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/trident\//i.test(UA)){n='Internet Explorer 11';const m=UA.match(/rv:([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/firefox\//i.test(UA)){n='Firefox';const m=UA.match(/firefox\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/crios\//i.test(UA)){n='Chrome (iOS)';const m=UA.match(/crios\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/chrome\//i.test(UA)){n='Google Chrome';const m=UA.match(/chrome\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/safari\//i.test(UA)){n='Safari';const m=UA.match(/version\/([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/chromium\//i.test(UA)){n='Chromium';const m=UA.match(/chromium\/([\d.]+)/i);v=m?m[1]:'?';}
+  return{n,v};
+}
+
+function os(){
+  let n='Unknown',v='—',bit='未知',cpu='未知';
+  if(/win64|x86_64|wow64/i.test(UA))bit='64 位';
+  else if(/win32|i686|i386/i.test(UA))bit='32 位';
+  else if(/aarch64|arm64/i.test(UA))bit='64 位 (ARM)';
+  else if(/armv7/i.test(UA))bit='32 位 (ARM)';
+  if(/windows phone/i.test(UA)){n='Windows Phone';const m=UA.match(/windows phone (?:os )?([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/windows nt/i.test(UA)){
+    n='Windows';const m=UA.match(/windows nt ([\d.]+)/i);const val=m?parseFloat(m[1]):0;
+    const map={10.0:'10 / 11',6.3:'8.1',6.2:'8',6.1:'7',6.0:'Vista',5.2:'XP x64',5.1:'XP',5.0:'2000'};
+    v=map[val]||(m?'NT '+m[1]:'?');
+  }
+  else if(/macintosh|mac os x/i.test(UA)){n='macOS';const m=UA.match(/mac os x ([\d_.]+)/i);v=m?m[1].replace(/_/g,'.'):'?';bit='64 位';}
+  else if(/android/i.test(UA)){n='Android';const m=UA.match(/android ([\d.]+)/i);v=m?m[1]:'?';}
+  else if(/iphone os/i.test(UA)){n='iOS';const m=UA.match(/iphone os ([\d_]+)/i);v=m?m[1].replace(/_/g,'.'):'?';bit='64 位';}
+  else if(/ipad/i.test(UA)){n='iPadOS';const m=UA.match(/os ([\d_]+)/i);v=m?m[1].replace(/_/g,'.'):'?';bit='64 位';}
+  else if(/cros/i.test(UA)){n='ChromeOS';const m=UA.match(/cros \w+ ([\d.]+)/i);v=m?m[1]:'?';bit='64 位';}
+  else if(/linux/i.test(UA)){
+    n=/ubuntu/i.test(UA)?'Ubuntu':/debian/i.test(UA)?'Debian':/fedora/i.test(UA)?'Fedora':/arch/i.test(UA)?'Arch Linux':'Linux';
+    v='—';
+  }
+  else if(/freebsd/i.test(UA)){n='FreeBSD';v='BSD';}
+  cpu=/aarch64|arm64/i.test(UA)?'ARM64':/armv7/i.test(UA)?'ARMv7':/wow64|win64|x86_64|amd64/i.test(UA)?'x86-64 (AMD64)':/i[36]86/i.test(UA)?'x86 (32 位)':navigator.platform||'未知';
+  return{n,v,bit,cpu};
+}
+
+function tm(){return typeof GM!=='undefined'||typeof GM_info!=='undefined'||typeof GM_xmlhttpRequest!=='undefined'||typeof unsafeWindow!=='undefined';}
+function hasPlug(ts){if(!navigator.plugins||!navigator.plugins.length)return false;return Array.from(navigator.plugins).some(p=>ts.some(t=>p.name.toLowerCase().includes(t)));}
+function ax(p){try{new ActiveXObject(p);return true;}catch(e){return false;}}
+
+function calcPPI(){
+  const el=document.createElement('div');
+  el.style.cssText='width:1in;height:1in;position:absolute;left:-100%;top:-100%;visibility:hidden;';
+  document.body.appendChild(el);
+  const p=Math.round(el.offsetWidth*(window.devicePixelRatio||1));
+  document.body.removeChild(el);
+  return p||Math.round(96*(window.devicePixelRatio||1));
+}
+
+function badge(ok,y='支持',n='不支持'){
+  if(ok===null||ok===undefined)return'<span class="badge bk">未知</span>';
+  return ok?`<span class="badge by">${y}</span>`:`<span class="badge bn">${n}</span>`;
+}
+
+function si(id,h){const e=document.getElementById(id);if(e)e.innerHTML=h;}
+function st(id,h){const e=document.getElementById(id);if(e)e.textContent=h;}
+
+function render(){
+  const E=eng(),B=br(),O=os();
+  st('engineName',E.n);st('engineVer',E.v);st('engineType',E.t);st('renderEngine',E.r);
+  st('bname',B.n);st('bver',B.v);
+  si('tm',badge(tm(),'已安装','未检测到'));
+  si('ckst',badge(navigator.cookieEnabled,'已启用','已禁用'));
+  st('osname',O.n);st('osver',O.v);st('osbit',O.bit);st('cpu',O.cpu);
+  st('ua',UA);
+
+  const w=screen.width,h=screen.height,dpr=window.devicePixelRatio||1;
+  st('sres',w+' × '+h+' px');
+  st('savail',screen.availWidth+' × '+screen.availHeight+' px');
+  st('vhtml',(window.innerWidth||document.documentElement.clientWidth)+' × '+(window.innerHeight||document.documentElement.clientHeight)+' px');
+  st('vxhtml',document.documentElement.clientWidth+' × '+document.documentElement.clientHeight+' px');
+  const cd=screen.colorDepth;
+  st('cdepth',cd+' bit（'+(cd>=24?'真彩色':cd>=16?'高彩色':'低彩色')+'）');
+  st('sppi',calcPPI()+' PPI');
+  st('dpr',dpr.toFixed(2)+'x');
+  const opEl=document.createElement('div');opEl.style.opacity='0.5';
+  si('op',badge(opEl.style.opacity==='0.5'));
+
+  const sb=document.getElementById('sbox');
+  const ratio=w/h,bw=Math.min(Math.round(48*Math.max(ratio,1)),76),bh=Math.round(bw/ratio);
+  sb.style.width=(bw+8)+'px';sb.style.height=(bh+8)+'px';
+  st('sboxlbl',w+'×'+h);
+
+  si('ckbadge',badge(navigator.cookieEnabled));
+  document.cookie='bftest=1;SameSite=Lax';
+  const cv=document.cookie||'(空)';
+  st('ckval',cv.length>60?cv.slice(0,60)+'…':cv);
+  si('ajax',badge(!!(window.XMLHttpRequest||(typeof ActiveXObject!=='undefined'))));
+  const ts=document.createElement('div').style;
+  si('csstrans',badge('transition' in ts||'webkitTransition' in ts));
+  try{localStorage.setItem('_t','1');localStorage.removeItem('_t');si('ls',badge(true));}catch(e){si('ls',badge(false));}
+  try{sessionStorage.setItem('_t','1');sessionStorage.removeItem('_t');si('ss',badge(true));}catch(e){si('ss',badge(false));}
+  si('idb',badge(!!window.indexedDB));
+  st('hwc',(navigator.hardwareConcurrency||'未知')+' 核');
+
+  const cv2=document.createElement('canvas');
+  const h5tests=[
+    ['Canvas 2D',!!cv2.getContext&&!!cv2.getContext('2d')],
+    ['WebGL',(()=>{try{return!!cv2.getContext('webgl');}catch(e){return false;}})()],
+    ['WebGL 2',(()=>{try{return!!cv2.getContext('webgl2');}catch(e){return false;}})()],
+    ['Audio',!!document.createElement('audio').canPlayType],
+    ['Video',!!document.createElement('video').canPlayType],
+    ['SVG',!!(document.createElementNS&&document.createElementNS('http://www.w3.org/2000/svg','svg').createSVGRect)],
+    ['Geolocation',!!navigator.geolocation],
+    ['Web Workers',!!window.Worker],
+    ['Service Worker',!!navigator.serviceWorker],
+    ['WebSocket',!!window.WebSocket],
+    ['Fetch API',!!window.fetch],
+    ['WebAssembly',typeof WebAssembly==='object'],
+    ['WebRTC',!!(window.RTCPeerConnection||window.webkitRTCPeerConnection)],
+    ['Notifications',!!window.Notification],
+    ['File API',!!window.File],
+    ['History API',!!(window.history&&history.pushState)],
+    ['CSS Grid','grid' in ts||'msGrid' in ts],
+    ['CSS Flexbox','flex' in ts||'webkitFlex' in ts],
+    ['CSS Variables',!!(window.CSS&&window.CSS.supports&&CSS.supports('--a','0'))],
+    ['CSS Transitions','transition' in ts||'webkitTransition' in ts],
+    ['IndexedDB',!!window.indexedDB],
+    ['Web Crypto',!!(window.crypto&&window.crypto.subtle)],
+    ['Broadcast Channel',!!window.BroadcastChannel],
+    ['Web Share',!!navigator.share],
+    ['Clipboard API',!!navigator.clipboard],
+    ['Pointer Events','onpointerdown' in window],
+    ['Touch Events','ontouchstart' in window],
+    ['ResizeObserver',!!window.ResizeObserver],
+  ];
+  const h5c=document.getElementById('h5');h5c.innerHTML='';
+  h5tests.forEach(([name,ok])=>{
+    const d=document.createElement('div');d.className='h5i';
+    d.innerHTML=`<span class="h5n">${name}</span>${badge(ok)}`;
+    h5c.appendChild(d);
+  });
+
+  const plugins=[
+    ['Flash 动画',hasPlug(['flash','shockwave'])||ax('ShockwaveFlash.ShockwaveFlash')],
+    ['Java 运行环境',!!(navigator.javaEnabled&&navigator.javaEnabled())||hasPlug(['java'])],
+    ['Ajax 加载',!!(window.XMLHttpRequest||(typeof ActiveXObject!=='undefined'))],
+    ['PDF 阅读',hasPlug(['pdf','portable document'])||['Blink','Gecko','WebKit'].includes(E.n)],
+    ['QuickTime',hasPlug(['quicktime'])||ax('QuickTime.QuickTime')],
+    ['Windows Media Player',hasPlug(['windows media','wmp'])||ax('WMPlayer.OCX')],
+    ['RealPlayer',hasPlug(['realplayer','realaudio'])||ax('rmocx.RealPlayer G2 Control')],
+    ['CSS 透明度',opEl.style.opacity==='0.5'],
+  ];
+  const pgEl=document.getElementById('pg');pgEl.innerHTML='';
+  plugins.forEach(([name,ok])=>{
+    const d=document.createElement('div');d.className='pi';
+    d.innerHTML=`<span class="pn">${name}</span>${badge(ok)}`;
+    pgEl.appendChild(d);
+  });
+}
+
+window.addEventListener('resize',()=>{
+  st('vhtml',(window.innerWidth||document.documentElement.clientWidth)+' × '+(window.innerHeight||document.documentElement.clientHeight)+' px');
+  st('vxhtml',document.documentElement.clientWidth+' × '+document.documentElement.clientHeight+' px');
+});
+
+setTimeout(()=>{render();document.getElementById('ld').classList.add('hide');},1700);
+</script>
+</body>
+</html>

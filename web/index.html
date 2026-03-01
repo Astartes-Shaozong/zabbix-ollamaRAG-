@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>八爪鱼AI运维平台2.0</title>
+<style>
+/* ══════════════════════════════════
+   Windows 10 浅色主题 · 全局基础
+══════════════════════════════════ */
+:root{
+  --bg:#f3f3f3;
+  --surface:#ffffff;
+  --surface2:#fafafa;
+  --bd:#e0e0e0;
+  --bd2:#c8c8c8;
+  --tx1:#1a1a1a;
+  --tx2:#5a5a5a;
+  --tx3:#999;
+  --accent:#0078d4;
+  --accent-h:#006ac1;
+  --accent-lt:#e8f2fc;
+  --accent-lth:#d4e8f8;
+  --green:#107c10;
+  --gbg:#dff0d8;
+  --red:#c42b1c;
+  --rbg:#fde7e9;
+  --orange:#c55a11;
+  --obg:#fce4d6;
+  --yellow:#7a5c00;
+  --ybg:#fff4ce;
+  --sh:0 1px 4px rgba(0,0,0,.10);
+  --sh2:0 2px 8px rgba(0,0,0,.13);
+  --r:4px;--rl:6px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{font-size:14px;}
+body{
+  font-family:'Segoe UI','Microsoft YaHei UI','Microsoft YaHei',system-ui,sans-serif;
+  background:var(--bg);color:var(--tx1);min-height:100vh;line-height:1.5;
+}
+
+/* ══ 标题栏 ══ */
+.titlebar{
+  background:var(--surface);
+  border-bottom:1px solid var(--bd);
+  height:48px;padding:0 16px;
+  display:flex;align-items:center;gap:10px;
+  position:sticky;top:0;z-index:200;
+  box-shadow:var(--sh);
+}
+.tb-logo{
+  width:28px;height:28px;background:var(--accent);
+  display:flex;align-items:center;justify-content:center;border-radius:var(--r);flex-shrink:0;
+}
+.tb-logo svg{width:16px;height:16px;}
+.tb-title{font-size:14px;font-weight:600;color:var(--tx1);white-space:nowrap;}
+.tb-sep{width:1px;height:16px;background:var(--bd);margin:0 4px;}
+.tb-sub{font-size:12px;color:var(--tx3);}
+
+/* 登录IP块 */
+.ip-chip{
+  margin-left:auto;display:flex;align-items:center;gap:5px;
+  font-size:12px;color:var(--tx2);
+  background:var(--accent-lt);border:1px solid #b8d8f0;
+  padding:3px 10px;border-radius:20px;
+}
+.ip-chip .dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;}
+.ip-chip .ipv{font-weight:600;color:var(--accent);margin-left:2px;}
+
+/* 在线状态 */
+.online-txt{font-size:12px;color:var(--tx2);display:flex;align-items:center;gap:5px;margin-left:8px;}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+/* ══ 导航栏 ══ */
+.navbar{
+  background:var(--surface);
+  border-bottom:2px solid var(--bd);
+  padding:0 16px;
+  display:flex;align-items:stretch;gap:0;
+  height:40px;
+  box-shadow:0 1px 0 var(--bd);
+}
+.nav-tab{
+  display:flex;align-items:center;gap:6px;
+  padding:0 16px;height:100%;
+  font-size:13px;color:var(--tx2);
+  cursor:pointer;border-bottom:2px solid transparent;
+  margin-bottom:-2px;transition:all .15s;white-space:nowrap;
+  user-select:none;
+}
+.nav-tab:hover{color:var(--accent);background:var(--accent-lt);}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600;}
+.nav-tab.ext-link{color:#7b5ea7;}
+.nav-tab.ext-link:hover{background:#f3effe;color:#5c2d91;}
+.nav-tab.ext-link.active{border-bottom-color:#5c2d91;color:#5c2d91;}
+
+/* ══ 主区域 ══ */
+.main{padding:20px;max-width:1440px;margin:0 auto;}
+
+/* ══ 卡片 ══ */
+.card{
+  background:var(--surface);
+  border:1px solid var(--bd);
+  border-radius:var(--rl);
+  padding:18px 20px;
+  margin-bottom:16px;
+  box-shadow:var(--sh);
+}
+.card-title{
+  font-size:14px;font-weight:600;color:var(--tx1);
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding-bottom:10px;border-bottom:1px solid var(--bd);
+}
+.card-title .ico{font-size:16px;}
+
+/* ══ 统计卡片 ══ */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+.stat-card{
+  background:var(--surface);border:1px solid var(--bd);border-radius:var(--rl);
+  padding:16px 20px;box-shadow:var(--sh);display:flex;align-items:center;gap:14px;
+}
+.stat-ico{width:40px;height:40px;border-radius:var(--r);background:var(--accent-lt);
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.stat-value{font-size:26px;font-weight:700;color:var(--accent);line-height:1.1;}
+.stat-label{font-size:12px;color:var(--tx3);margin-top:2px;}
+
+/* tab */
+.tab-content{display:none;}.tab-content.active{display:block;}
+
+/* ══ 表单 ══ */
+.form-group{margin-bottom:12px;}
+.form-label{display:block;font-size:12px;color:var(--tx2);margin-bottom:4px;font-weight:500;}
+.fc{
+  width:100%;padding:7px 10px;
+  background:var(--surface);border:1px solid var(--bd2);border-radius:var(--r);
+  color:var(--tx1);font-size:13px;outline:none;
+  font-family:inherit;transition:border-color .15s;
+}
+.fc:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,120,212,.15);}
+.fc:hover{border-color:#aaa;}
+select.fc{cursor:pointer;}
+
+/* ══ 按钮 ══ */
+.btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:7px 16px;border-radius:var(--r);border:1px solid transparent;
+  cursor:pointer;font-size:13px;font-weight:500;
+  font-family:inherit;transition:all .15s;white-space:nowrap;
+}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent-h);}
+.btn-primary:hover{background:var(--accent-h);}
+.btn-success{background:#107c10;color:#fff;border-color:#0a5f0a;}
+.btn-success:hover{background:#0a5f0a;}
+.btn-danger{background:#c42b1c;color:#fff;border-color:#a52018;}
+.btn-danger:hover{background:#a52018;}
+.btn-warning{background:#c55a11;color:#fff;border-color:#a84a0e;}
+.btn-warning:hover{background:#a84a0e;}
+.btn-outline{background:transparent;color:var(--accent);border-color:var(--accent);}
+.btn-outline:hover{background:var(--accent-lt);}
+.btn-ghost{background:transparent;color:var(--tx2);border-color:var(--bd2);}
+.btn-ghost:hover{background:var(--bg);color:var(--tx1);}
+.btn-sm{padding:4px 11px;font-size:12px;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+
+/* ══ 工具栏 ══ */
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
+
+/* ══ 批量栏 ══ */
+.batch-bar{
+  display:none;align-items:center;gap:10px;
+  padding:7px 14px;background:var(--accent-lt);
+  border:1px solid #b0d0ec;border-radius:var(--r);
+  margin-bottom:10px;font-size:13px;
+}
+.batch-bar.show{display:flex;}
+.batch-count{color:var(--accent);font-weight:600;}
+
+/* ══ 上传区 ══ */
+.upload-zone{
+  border:2px dashed var(--bd2);border-radius:var(--rl);
+  padding:30px;text-align:center;cursor:pointer;
+  transition:all .2s;position:relative;background:var(--surface2);
+}
+.upload-zone:hover,.upload-zone.dragover{
+  border-color:var(--accent);background:var(--accent-lt);
+}
+.upload-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.upload-icon{font-size:36px;margin-bottom:8px;}
+.upload-text{color:var(--tx2);font-size:14px;font-weight:500;}
+.upload-hint{color:var(--tx3);font-size:12px;margin-top:4px;}
+
+/* ══ 进度条 ══ */
+.progress-bar{width:100%;height:4px;background:var(--bd);border-radius:2px;overflow:hidden;margin-top:10px;display:none;}
+.progress-bar.show{display:block;}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;width:0%;transition:width .3s;}
+
+/* ══ 表格 ══ */
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{
+  text-align:left;padding:8px 12px;font-size:12px;font-weight:600;
+  color:var(--tx2);border-bottom:1px solid var(--bd);
+  background:var(--surface2);white-space:nowrap;
+}
+.data-table td{padding:9px 12px;font-size:13px;border-bottom:1px solid #f0f0f0;vertical-align:middle;}
+.data-table tr:hover td{background:#f5f9ff;}
+.data-table input[type=checkbox]{width:14px;height:14px;cursor:pointer;accent-color:var(--accent);}
+
+/* ══ 告警条目 ══ */
+.alert-item{
+  background:var(--surface);border:1px solid var(--bd);border-radius:var(--r);
+  padding:12px 12px 12px 42px;margin-bottom:8px;position:relative;
+  transition:border-color .15s,box-shadow .15s;
+}
+.alert-item:hover{box-shadow:var(--sh2);}
+.alert-item.selected{border-color:var(--accent);background:var(--accent-lt);}
+.alert-chk{position:absolute;left:13px;top:14px;width:15px;height:15px;cursor:pointer;accent-color:var(--accent);}
+.alert-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+
+/* 告警级别徽章 */
+.severity-badge{padding:2px 8px;border-radius:2px;font-size:11px;font-weight:600;white-space:nowrap;}
+.sev-disaster{background:var(--rbg);color:var(--red);}
+.sev-high{background:var(--obg);color:var(--orange);}
+.sev-average{background:var(--ybg);color:var(--yellow);}
+.sev-warning{background:#f0f0f0;color:#555;}
+.sev-info{background:var(--accent-lt);color:var(--accent);}
+
+/* 解决方案框 */
+.solution-box{
+  background:var(--surface2);border-radius:var(--r);padding:12px;
+  font-size:13px;line-height:1.7;white-space:pre-wrap;
+  font-family:'Consolas','Courier New','Microsoft YaHei',monospace;
+  max-height:260px;overflow-y:auto;border:1px solid var(--bd);color:var(--tx1);
+}
+.solution-box h2{color:var(--accent);font-size:13px;margin:8px 0 4px;border-bottom:1px solid var(--bd);padding-bottom:2px;}
+.solution-box h3{color:#5c2d91;font-size:12px;margin:6px 0 3px;}
+.solution-box code{background:#e8e8e8;padding:1px 5px;border-radius:3px;font-family:Consolas,monospace;color:#c7254e;}
+
+/* ══ 标签 ══ */
+.tag{display:inline-block;padding:1px 7px;border-radius:2px;font-size:11px;font-weight:500;margin-right:3px;}
+.tag-network{background:#dce8fb;color:#1557a0;}
+.tag-server{background:#dff0d8;color:#107c10;}
+.tag-vendor{background:#fde7e9;color:#c42b1c;}
+.tag-manual{background:#fff4ce;color:#7a5c00;}
+.tag-os{background:#e3f2fd;color:#0277bd;}
+.tag-general{background:#f3f3f3;color:#555;}
+
+/* ══ Toast ══ */
+.toast{
+  position:fixed;top:16px;right:16px;padding:10px 18px;
+  border-radius:var(--r);font-size:13px;z-index:9999;
+  animation:slideIn .25s ease;max-width:340px;box-shadow:var(--sh2);
+}
+.toast-success{background:var(--gbg);color:var(--green);border:1px solid #b2d9a8;}
+.toast-error{background:var(--rbg);color:var(--red);border:1px solid #f5b8b2;}
+.toast-info{background:var(--accent-lt);color:var(--accent);border:1px solid #b0d0ec;}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* ══ 空状态 / 加载 ══ */
+.empty-state{text-align:center;padding:48px;color:var(--tx3);}
+.empty-state .icon{font-size:40px;margin-bottom:10px;}
+.loading{text-align:center;padding:32px;color:var(--tx3);}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--bd2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin-right:6px;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ══ 配置页预格式 ══ */
+.cfg-pre{background:#1e1e1e;color:#d4d4d4;padding:14px;border-radius:var(--r);font-size:12px;font-family:Consolas,monospace;line-height:1.7;overflow-x:auto;}
+.cfg-pre .kw{color:#569cd6;}
+.cfg-pre .str{color:#ce9178;}
+
+/* ══ 浏览器检测导航项特效 ══ */
+.nav-browser{
+  position:relative;overflow:hidden;
+}
+.nav-browser::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;
+  height:2px;background:linear-gradient(90deg,#5c2d91,#0078d4);
+  transform:scaleX(0);transition:transform .2s;
+}
+.nav-browser:hover::after,.nav-browser.active::after{transform:scaleX(1);}
+
+/* ══ 响应式 ══ */
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:680px){.stats-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- ══ 标题栏 ══ -->
+<div class="titlebar">
+  <div class="tb-logo">
+    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="10" cy="10" r="8" stroke="white" stroke-width="1.5"/>
+      <circle cx="10" cy="10" r="3" fill="white"/>
+      <line x1="10" y1="2" x2="10" y2="5" stroke="white" stroke-width="1.5"/>
+      <line x1="10" y1="15" x2="10" y2="18" stroke="white" stroke-width="1.5"/>
+      <line x1="2" y1="10" x2="5" y2="10" stroke="white" stroke-width="1.5"/>
+      <line x1="15" y1="10" x2="18" y2="10" stroke="white" stroke-width="1.5"/>
+    </svg>
+  </div>
+  <span class="tb-title">八爪鱼AI运维平台2.0</span>
+  <div class="tb-sep"></div>
+  <span class="tb-sub">Zabbix · Ollama · RAG 智能运维</span>
+
+  <div class="ip-chip">
+    <div class="dot"></div>
+    登录IP：<span class="ipv" id="loginIP">检测中...</span>
+  </div>
+  <div class="online-txt">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="sysStatus">系统在线</span>
+  </div>
+</div>
+
+<!-- ══ 导航栏 ══ -->
+<nav class="navbar">
+  <div class="nav-tab active" onclick="switchTab('dashboard',this)">
+    <span>📊</span> 仪表板
+  </div>
+  <div class="nav-tab" onclick="switchTab('knowledge',this)">
+    <span>📚</span> 知识库
+  </div>
+  <div class="nav-tab" onclick="switchTab('alerts',this)">
+    <span>🔔</span> 告警历史
+  </div>
+  <div class="nav-tab" onclick="switchTab('query',this)">
+    <span>🔍</span> 手动查询
+  </div>
+  <div class="nav-tab ext-link nav-browser" onclick="openBrowserDetect()" title="在新窗口中打开浏览器兼容性检测">
+    <span>🔬</span> 浏览器兼容性（高级状态）
+  </div>
+  <div class="nav-tab" onclick="switchTab('settings',this)">
+    <span>⚙️</span> 配置
+  </div>
+</nav>
+
+<!-- ══ 主内容 ══ -->
+<div class="main">
+
+<!-- ════ 仪表板 ════ -->
+<div id="tab-dashboard" class="tab-content active">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-ico">📄</div>
+      <div><div class="stat-value" id="statDocs">-</div><div class="stat-label">知识库片段</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-ico">🔔</div>
+      <div><div class="stat-value" id="statAlerts">-</div><div class="stat-label">历史告警</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-ico">🤖</div>
+      <div><div class="stat-value" id="statOllama" style="font-size:18px">检测中</div><div class="stat-label">Ollama 状态</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-ico">⚡</div>
+      <div><div class="stat-value" style="font-size:15px">qwen2.5:3b</div><div class="stat-label">推理模型</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ico">📡</span> 最近告警处理（最新5条）</div>
+    <div id="recentAlerts"><div class="loading"><span class="spinner"></span>加载中...</div></div>
+  </div>
+</div>
+
+<!-- ════ 知识库 ════ -->
+<div id="tab-knowledge" class="tab-content">
+  <div style="display:grid;grid-template-columns:400px 1fr;gap:16px">
+
+    <!-- 左列 -->
+    <div>
+      <div class="card">
+        <div class="card-title"><span class="ico">📤</span> 上传知识文档</div>
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="fileInput" accept=".pdf,.docx,.doc,.txt,.md" multiple>
+          <div class="upload-icon">📂</div>
+          <div class="upload-text">点击选择或拖拽文件</div>
+          <div class="upload-hint">PDF · Word · TXT · Markdown，支持多选</div>
+        </div>
+        <div id="selectedFiles" style="margin-top:10px;display:none">
+          <div style="font-size:12px;color:var(--tx2);margin-bottom:5px">已选文件：</div>
+          <div id="fileList"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+          <div>
+            <label class="form-label">文档分类</label>
+            <select class="fc" id="docCategory">
+              <option value="network">🌐 网络设备</option>
+              <option value="server">🖥 Linux服务器</option>
+              <option value="manual">📖 运维手册</option>
+              <option value="vendor">🏭 厂商文档</option>
+              <option value="os">💻 操作系统</option>
+              <option value="general">📋 通用</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">描述（可选）</label>
+            <input type="text" class="fc" id="docDescription" placeholder="如：CS6200配置手册">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="uploadFiles()" style="width:100%;margin-top:12px;justify-content:center">上传并入库</button>
+        <div class="progress-bar" id="uploadProgress"><div class="progress-fill" id="progressFill"></div></div>
+        <div id="uploadStatus" style="margin-top:8px;font-size:12px;color:var(--tx2)"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="ico">🔄</span> 同步 Zabbix 历史告警</div>
+        <div style="font-size:12px;color:var(--tx2);margin-bottom:12px">将已确认且有处理备注的告警批量入库，丰富知识库。</div>
+        <div style="display:flex;gap:10px;align-items:flex-end">
+          <div style="flex:1"><label class="form-label">同步天数</label>
+            <input type="number" class="fc" id="syncDays" value="30" min="1" max="365"></div>
+          <button class="btn btn-success" onclick="syncZabbixHistory()">开始同步</button>
+        </div>
+        <div id="syncStatus" style="margin-top:10px;font-size:12px;color:var(--tx2)"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="ico">📊</span> 知识库统计</div>
+        <div id="kbStats"><div class="loading"><span class="spinner"></span>加载中...</div></div>
+      </div>
+    </div>
+
+    <!-- 右列：文档列表 -->
+    <div class="card" style="height:fit-content">
+      <div class="card-title">
+        <span class="ico">📋</span> 已入库文档
+        <div style="margin-left:auto">
+          <button class="btn btn-ghost btn-sm" onclick="loadDocList()">🔄 刷新</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input type="text" class="fc" id="kbSearch" placeholder="🔍 搜索文件名/描述..." oninput="renderDocTable()" style="flex:1;min-width:150px">
+        <select class="fc" id="kbCatFilter" onchange="renderDocTable()" style="width:130px">
+          <option value="">全部分类</option>
+          <option value="network">网络设备</option>
+          <option value="server">Linux服务器</option>
+          <option value="manual">运维手册</option>
+          <option value="vendor">厂商文档</option>
+          <option value="os">操作系统</option>
+          <option value="general">通用</option>
+        </select>
+        <select class="fc" id="kbSort" onchange="renderDocTable()" style="width:130px">
+          <option value="desc">⬇ 最新优先</option>
+          <option value="asc">⬆ 最早优先</option>
+        </select>
+      </div>
+      <div class="batch-bar" id="kbBatchBar">
+        <input type="checkbox" id="kbAllChk" onchange="kbToggleAll(this)">
+        <span class="batch-count" id="kbBatchCount">已选 0 项</span>
+        <button class="btn btn-danger btn-sm" onclick="kbBatchDelete()">🗑 删除选中</button>
+        <button class="btn btn-ghost btn-sm" onclick="kbClearSel()">✕ 取消</button>
+      </div>
+      <div id="docList"><div class="loading"><span class="spinner"></span>加载中...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ 告警历史 ════ -->
+<div id="tab-alerts" class="tab-content">
+  <div class="card">
+    <div class="card-title">
+      <span class="ico">🔔</span> 告警处理历史
+      <div style="margin-left:auto"><button class="btn btn-ghost btn-sm" onclick="loadAlertHistory()">🔄 刷新</button></div>
+    </div>
+    <div class="toolbar">
+      <input type="text" class="fc" id="alertSearch" placeholder="🔍 搜索主机/告警内容..." oninput="renderAlerts()" style="flex:1;min-width:150px">
+      <select class="fc" id="alertSevFilter" onchange="renderAlerts()" style="width:130px">
+        <option value="">全部级别</option>
+        <option value="灾难">灾难</option>
+        <option value="严重">严重</option>
+        <option value="一般严重">一般严重</option>
+        <option value="警告">警告</option>
+        <option value="信息">信息</option>
+      </select>
+      <select class="fc" id="alertSort" onchange="renderAlerts()" style="width:130px">
+        <option value="desc">⬇ 最新优先</option>
+        <option value="asc">⬆ 最早优先</option>
+      </select>
+    </div>
+    <div class="batch-bar" id="alertBatchBar">
+      <input type="checkbox" id="alertAllChk" onchange="alertToggleAll(this)">
+      <span class="batch-count" id="alertBatchCount">已选 0 条</span>
+      <button class="btn btn-danger btn-sm" onclick="alertBatchDelete()">🗑 删除选中</button>
+      <button class="btn btn-ghost btn-sm" onclick="alertClearSel()">✕ 取消</button>
+    </div>
+    <div id="alertHistory"><div class="loading"><span class="spinner"></span>加载中...</div></div>
+  </div>
+</div>
+
+<!-- ════ 手动查询 ════ -->
+<div id="tab-query" class="tab-content">
+  <div class="card">
+    <div class="card-title"><span class="ico">🔍</span> 手动查询知识库</div>
+    <div style="display:flex;gap:10px;margin-bottom:16px">
+      <input type="text" class="fc" id="queryInput" style="flex:1"
+        placeholder="输入问题，如：交换机端口 link down 怎么处理？"
+        onkeydown="if(event.key==='Enter')manualQuery()">
+      <button class="btn btn-primary" onclick="manualQuery()">查询</button>
+    </div>
+    <div id="queryResult"></div>
+  </div>
+</div>
+
+<!-- ════ 配置 ════ -->
+<div id="tab-settings" class="tab-content">
+  <div class="card">
+    <div class="card-title"><span class="ico">⚙️</span> 八爪鱼AI运维平台2.0 · 系统配置</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div><label class="form-label">Zabbix 服务器地址</label>
+        <input class="fc" value="http://192.168.200.13" readonly></div>
+      <div><label class="form-label">Ollama 服务地址</label>
+        <input class="fc" value="http://192.168.20.254:11434" readonly></div>
+      <div><label class="form-label">推理模型</label>
+        <input class="fc" value="qwen2.5:3b" readonly></div>
+      <div><label class="form-label">Embedding 模型</label>
+        <input class="fc" value="bge-m3" readonly></div>
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="font-size:13px;font-weight:600;color:var(--tx1);margin-bottom:8px">Webhook 配置说明</div>
+      <div style="font-size:12px;color:var(--tx2);margin-bottom:8px">在 Zabbix → 告警 → 媒介类型 中创建 Webhook 类型，脚本内容如下：</div>
+      <pre class="cfg-pre">var params = JSON.parse(value);
+var req = new HttpRequest();
+req.addHeader('Content-Type: application/json');
+var resp = req.post(
+    'http://192.168.200.13:8000/webhook/zabbix',
+    JSON.stringify(params)
+);
+if (req.getStatus() != 200) { throw 'OpsAI failed: ' + resp; }
+return resp;</pre>
+    </div>
+    <div>
+      <div style="font-size:13px;font-weight:600;color:var(--tx1);margin-bottom:8px">快捷工具</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" onclick="openBrowserDetect()">🔬 浏览器兼容性检测</button>
+        <button class="btn btn-ghost btn-sm" onclick="loadDashboard()">🔄 刷新系统状态</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ════════════════════════════════
+//  全局状态
+// ════════════════════════════════
+let allDocs   = [];
+let allAlerts = [];
+let kbSelected    = new Set();
+let alertSelected = new Set();
+let selectedFiles = [];
+
+// ════════════════════════════════
+//  Tab 切换
+// ════════════════════════════════
+function switchTab(name, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'knowledge') { loadDocList(); loadKbStats(); }
+  if (name === 'alerts')    { loadAlertHistory(); }
+  if (name === 'dashboard') { loadDashboard(); }
+}
+
+// 浏览器检测（新窗口）
+function openBrowserDetect() {
+  window.open('/browser-detect', '_blank');
+}
+
+// ════════════════════════════════
+//  Toast
+// ════════════════════════════════
+function toast(msg, type='info') {
+  const t = document.createElement('div');
+  t.className = 'toast toast-' + type;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+
+// ════════════════════════════════
+//  登录 IP 检测
+// ════════════════════════════════
+async function loadLoginIP() {
+  try {
+    const r = await fetch('/api/client-ip');
+    const d = await r.json();
+    document.getElementById('loginIP').textContent = d.ip || '未知';
+  } catch(e) {
+    document.getElementById('loginIP').textContent = '本地';
+  }
+}
+
+// ════════════════════════════════
+//  仪表板
+// ════════════════════════════════
+async function loadDashboard() {
+  try {
+    const r = await fetch('/health');
+    const d = await r.json();
+    document.getElementById('statDocs').textContent   = d.kb_docs ?? 0;
+    const olEl = document.getElementById('statOllama');
+    if (d.ollama === 'connected') {
+      olEl.textContent = '✅ 在线';
+      olEl.style.color = 'var(--green)';
+    } else {
+      olEl.textContent = '❌ 离线';
+      olEl.style.color = 'var(--red)';
+      document.getElementById('statusDot').style.background = 'var(--red)';
+      document.getElementById('sysStatus').textContent = '服务异常';
+    }
+  } catch(e) {
+    document.getElementById('sysStatus').textContent = '连接失败';
+    document.getElementById('statusDot').style.background = 'var(--red)';
+  }
+  try {
+    const r = await fetch('/alerts/history?limit=5');
+    const d = await r.json();
+    const list = d.history || [];
+    document.getElementById('statAlerts').textContent = list.length;
+    const el = document.getElementById('recentAlerts');
+    if (!list.length) {
+      el.innerHTML = '<div class="empty-state"><div class="icon">📭</div>暂无告警记录</div>';
+      return;
+    }
+    el.innerHTML = list.map(item => buildAlertCard(item, false)).join('');
+  } catch(e) {}
+}
+
+// ════════════════════════════════
+//  知识库管理
+// ════════════════════════════════
+async function loadDocList() {
+  document.getElementById('docList').innerHTML = '<div class="loading"><span class="spinner"></span>加载中...</div>';
+  kbSelected.clear(); updateKbBatchBar();
+  try {
+    const r = await fetch('/kb/list');
+    const d = await r.json();
+    allDocs = d.documents || [];
+    renderDocTable();
+  } catch(e) {
+    document.getElementById('docList').innerHTML = '<div style="color:var(--red);padding:16px">加载失败: ' + e.message + '</div>';
+  }
+}
+
+function renderDocTable() {
+  const search  = (document.getElementById('kbSearch')?.value || '').toLowerCase();
+  const cat     = document.getElementById('kbCatFilter')?.value || '';
+  const sortDir = document.getElementById('kbSort')?.value || 'desc';
+  let docs = allDocs.filter(d => {
+    const mt = !search || d.filename.toLowerCase().includes(search) || (d.description||'').toLowerCase().includes(search);
+    const mc = !cat || d.category === cat;
+    return mt && mc;
+  });
+  docs.sort((a,b) => {
+    const ta = new Date(a.upload_time||0).getTime(), tb = new Date(b.upload_time||0).getTime();
+    return sortDir==='desc' ? tb-ta : ta-tb;
+  });
+  const el = document.getElementById('docList');
+  if (!docs.length) { el.innerHTML = '<div class="empty-state"><div class="icon">📭</div>没有符合条件的文档</div>'; return; }
+  el.innerHTML = `<table class="data-table">
+    <thead><tr>
+      <th style="width:32px"><input type="checkbox" id="kbAllChk2" onchange="kbToggleAll(this)"></th>
+      <th>文件名</th><th>分类</th><th>描述</th><th>片段数</th><th>上传时间</th><th>操作</th>
+    </tr></thead><tbody>
+    ${docs.map(d=>`<tr>
+      <td><input type="checkbox" class="kb-chk" value="${escHtml(d.filename)}"
+        ${kbSelected.has(d.filename)?'checked':''} onchange="kbChkChange(this)"></td>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(d.filename)}">📄 ${escHtml(d.filename)}</td>
+      <td><span class="tag tag-${d.category||'general'}">${d.category||'general'}</span></td>
+      <td style="color:var(--tx3);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(d.description||'-')}</td>
+      <td style="color:var(--accent);font-weight:600">${d.chunk_count}</td>
+      <td style="color:var(--tx3);font-size:12px;white-space:nowrap">${d.upload_time?fmtTime(d.upload_time):'-'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteDoc('${escHtml(d.filename)}')">删除</button></td>
+    </tr>`).join('')}
+    </tbody></table>`;
+}
+
+function kbChkChange(cb) {
+  cb.checked ? kbSelected.add(cb.value) : kbSelected.delete(cb.value);
+  updateKbBatchBar();
+}
+function kbToggleAll(cb) {
+  document.querySelectorAll('.kb-chk').forEach(c => { c.checked=cb.checked; cb.checked?kbSelected.add(c.value):kbSelected.delete(c.value); });
+  updateKbBatchBar();
+}
+function updateKbBatchBar() {
+  const bar=document.getElementById('kbBatchBar'), cnt=document.getElementById('kbBatchCount');
+  if(kbSelected.size>0){bar.classList.add('show');cnt.textContent='已选 '+kbSelected.size+' 项';}
+  else bar.classList.remove('show');
+}
+function kbClearSel() {
+  kbSelected.clear();
+  document.querySelectorAll('.kb-chk').forEach(c=>c.checked=false);
+  ['kbAllChk','kbAllChk2'].forEach(id=>{const a=document.getElementById(id);if(a)a.checked=false;});
+  updateKbBatchBar();
+}
+async function kbBatchDelete() {
+  if(!kbSelected.size) return;
+  if(!confirm(`确认删除选中的 ${kbSelected.size} 个文档的所有知识片段？`)) return;
+  let ok=0;
+  for(const fn of [...kbSelected]){
+    try{const r=await fetch('/kb/delete/'+encodeURIComponent(fn),{method:'DELETE'});const d=await r.json();if(d.deleted>0)ok++;}catch(e){}
+  }
+  toast(`已删除 ${ok} 个文档`,'success'); kbSelected.clear(); loadDocList(); loadKbStats();
+}
+async function deleteDoc(fn) {
+  if(!confirm(`确认删除"${fn}"的所有知识片段？`)) return;
+  const r=await fetch('/kb/delete/'+encodeURIComponent(fn),{method:'DELETE'});
+  const d=await r.json();
+  toast(`已删除 ${d.deleted||0} 个片段`,'success'); loadDocList(); loadKbStats();
+}
+
+async function loadKbStats() {
+  try {
+    const r=await fetch('/kb/stats');const d=await r.json();
+    const cats=d.categories||{};
+    document.getElementById('kbStats').innerHTML=`
+      <div style="font-size:26px;font-weight:700;color:var(--accent);margin-bottom:2px">${d.total_documents||0}</div>
+      <div style="font-size:12px;color:var(--tx3);margin-bottom:12px">知识片段总数</div>
+      ${Object.entries(cats).map(([k,v])=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd)">
+          <span class="tag tag-${k}">${k}</span>
+          <span style="font-size:13px;color:var(--tx2)">${v} 片段</span>
+        </div>`).join('')}
+      <div style="margin-top:10px;font-size:12px;color:var(--tx3)">来源文件：${d.unique_sources||0} 个</div>`;
+  } catch(e){}
+}
+
+// ── 文件上传 ──
+document.addEventListener('DOMContentLoaded', () => {
+  const fi=document.getElementById('fileInput'), uz=document.getElementById('uploadZone');
+  fi.addEventListener('change', e=>setFiles(Array.from(e.target.files)));
+  uz.addEventListener('dragover', e=>{e.preventDefault();uz.classList.add('dragover');});
+  uz.addEventListener('dragleave', ()=>uz.classList.remove('dragover'));
+  uz.addEventListener('drop', e=>{e.preventDefault();uz.classList.remove('dragover');setFiles(Array.from(e.dataTransfer.files));});
+  loadDashboard();
+  loadLoginIP();
+});
+
+function setFiles(files) {
+  selectedFiles=files;
+  const el=document.getElementById('selectedFiles'), fl=document.getElementById('fileList');
+  if(files.length){
+    el.style.display='block';
+    fl.innerHTML=files.map(f=>`<div style="padding:5px 8px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);margin-bottom:4px;font-size:12px;color:var(--tx2)">📄 ${escHtml(f.name)} <span style="color:var(--tx3)">(${(f.size/1024).toFixed(0)} KB)</span></div>`).join('');
+  } else el.style.display='none';
+}
+
+async function uploadFiles() {
+  if(!selectedFiles.length){toast('请先选择文件','error');return;}
+  const prog=document.getElementById('uploadProgress'), fill=document.getElementById('progressFill');
+  const stat=document.getElementById('uploadStatus');
+  const cat=document.getElementById('docCategory').value, desc=document.getElementById('docDescription').value;
+  prog.classList.add('show'); let ok=0;
+  for(let i=0;i<selectedFiles.length;i++){
+    const f=selectedFiles[i];
+    stat.textContent=`上传中：${f.name} (${i+1}/${selectedFiles.length})...`;
+    fill.style.width=(i/selectedFiles.length*100)+'%';
+    const fd=new FormData(); fd.append('file',f); fd.append('category',cat); fd.append('description',desc);
+    try{
+      const r=await fetch('/kb/upload',{method:'POST',body:fd}); const d=await r.json();
+      if(d.status==='success'){ok++;toast(`✅ ${f.name} 成功，${d.chunks} 片段`,'success');}
+      else toast(`❌ ${f.name} 失败`,'error');
+    }catch(e){toast(`❌ ${f.name}: ${e.message}`,'error');}
+  }
+  fill.style.width='100%';
+  stat.textContent=`完成！成功 ${ok}/${selectedFiles.length} 个文件`;
+  setTimeout(()=>{prog.classList.remove('show');fill.style.width='0%';},2000);
+  selectedFiles=[]; document.getElementById('selectedFiles').style.display='none';
+  loadDocList(); loadKbStats();
+}
+
+async function syncZabbixHistory() {
+  const days=document.getElementById('syncDays').value, stat=document.getElementById('syncStatus');
+  stat.textContent=`⏳ 正在同步最近 ${days} 天...`;
+  try{
+    const r=await fetch('/sync/zabbix-history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({days:+days})});
+    const d=await r.json();
+    stat.textContent=`✅ 同步完成，入库 ${d.synced_count} 条`;
+    toast('同步完成','success'); loadKbStats();
+  }catch(e){stat.textContent='❌ 失败: '+e.message;}
+}
+
+// ════════════════════════════════
+//  告警历史管理
+// ════════════════════════════════
+async function loadAlertHistory() {
+  document.getElementById('alertHistory').innerHTML='<div class="loading"><span class="spinner"></span>加载中...</div>';
+  alertSelected.clear(); updateAlertBatchBar();
+  try{
+    const r=await fetch('/alerts/history?limit=200'); const d=await r.json();
+    allAlerts=d.history||[];
+    document.getElementById('statAlerts').textContent=allAlerts.length;
+    renderAlerts();
+  }catch(e){
+    document.getElementById('alertHistory').innerHTML='<div style="color:var(--red);padding:16px">加载失败</div>';
+  }
+}
+
+function renderAlerts() {
+  const search=(document.getElementById('alertSearch')?.value||'').toLowerCase();
+  const sev=document.getElementById('alertSevFilter')?.value||'';
+  const sortDir=document.getElementById('alertSort')?.value||'desc';
+  let list=allAlerts.filter(item=>{
+    const a=item.alert||{};
+    const mt=!search||(a.host||'').toLowerCase().includes(search)||(a.trigger||'').toLowerCase().includes(search);
+    const ms=!sev||(a.severity_cn||'').includes(sev);
+    return mt&&ms;
+  });
+  list.sort((a,b)=>{
+    const ta=new Date(a.timestamp||0).getTime(), tb=new Date(b.timestamp||0).getTime();
+    return sortDir==='desc'?tb-ta:ta-tb;
+  });
+  const el=document.getElementById('alertHistory');
+  if(!list.length){el.innerHTML='<div class="empty-state"><div class="icon">📭</div>没有符合条件的告警</div>';return;}
+  el.innerHTML=list.map(item=>buildAlertCard(item,true)).join('');
+}
+
+function buildAlertCard(item, showCheck) {
+  const a=item.alert||{}, id=item.alert_id||'';
+  const sev=(a.severity_cn||a.severity||'').toLowerCase();
+  let sevCls='sev-info';
+  if(sev.includes('灾'))sevCls='sev-disaster';
+  else if(sev.includes('严重')&&!sev.includes('般'))sevCls='sev-high';
+  else if(sev.includes('般'))sevCls='sev-average';
+  else if(sev.includes('警告'))sevCls='sev-warning';
+  const sol=(item.solution||'').replace(/## (.+)/g,'<h2>$1</h2>').replace(/### (.+)/g,'<h3>$1</h3>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');
+  const chk=showCheck?`<input type="checkbox" class="alert-chk" value="${escHtml(id)}" ${alertSelected.has(id)?'checked':''} onchange="alertChkChange(this)">`:'';
+  const ml=showCheck?'margin-left:26px':'';
+  return `<div class="alert-item ${alertSelected.has(id)?'selected':''}" id="alert-${escHtml(id)}">
+    ${chk}
+    <div style="${ml}">
+      <div class="alert-header">
+        <span class="severity-badge ${sevCls}">${a.severity_cn||a.severity||'未知'}</span>
+        <strong style="color:var(--tx1)">${escHtml(a.host||'未知主机')}</strong>
+        <span style="font-size:12px;color:var(--tx2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(a.trigger||'')}</span>
+        <span style="font-size:12px;color:var(--tx3);white-space:nowrap">${fmtTime(item.timestamp)}</span>
+      </div>
+      <div class="solution-box">${sol||'（无解决方案）'}</div>
+      ${showCheck?`<div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+        <span style="font-size:12px;color:var(--tx3)">方案有用吗？</span>
+        <button class="btn btn-success btn-sm" onclick="feedback('${escHtml(id)}',true)">✅ 有用，入库</button>
+        <button class="btn btn-ghost btn-sm" onclick="feedback('${escHtml(id)}',false)">❌ 无用</button>
+      </div>`:''}
+    </div>
+  </div>`;
+}
+
+function alertChkChange(cb) {
+  const id=cb.value, card=document.getElementById('alert-'+id);
+  if(cb.checked){alertSelected.add(id);card&&card.classList.add('selected');}
+  else{alertSelected.delete(id);card&&card.classList.remove('selected');}
+  updateAlertBatchBar();
+}
+function alertToggleAll(cb) {
+  document.querySelectorAll('.alert-chk').forEach(c=>{c.checked=cb.checked;alertChkChange(c);});
+}
+function updateAlertBatchBar() {
+  const bar=document.getElementById('alertBatchBar'), cnt=document.getElementById('alertBatchCount');
+  if(alertSelected.size>0){bar.classList.add('show');cnt.textContent='已选 '+alertSelected.size+' 条';}
+  else bar.classList.remove('show');
+}
+function alertClearSel() {
+  alertSelected.clear();
+  document.querySelectorAll('.alert-chk').forEach(c=>c.checked=false);
+  const a=document.getElementById('alertAllChk');if(a)a.checked=false;
+  document.querySelectorAll('.alert-item').forEach(el=>el.classList.remove('selected'));
+  updateAlertBatchBar();
+}
+function alertBatchDelete() {
+  if(!alertSelected.size) return;
+  if(!confirm(`确认从列表移除选中的 ${alertSelected.size} 条记录？`)) return;
+  allAlerts=allAlerts.filter(item=>!alertSelected.has(item.alert_id||''));
+  alertSelected.clear(); updateAlertBatchBar(); renderAlerts();
+  toast('已移除选中记录','success');
+}
+
+async function feedback(id, useful) {
+  try{
+    await fetch('/alerts/'+id+'/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({useful,comment:''})});
+    toast(useful?'✅ 已标记有用并入库':'已记录反馈',useful?'success':'info');
+  }catch(e){toast('反馈失败','error');}
+}
+
+// ════════════════════════════════
+//  手动查询
+// ════════════════════════════════
+async function manualQuery() {
+  const q=document.getElementById('queryInput').value.trim();
+  if(!q) return;
+  const el=document.getElementById('queryResult');
+  el.innerHTML='<div class="loading"><span class="spinner"></span>AI 分析中...</div>';
+  try{
+    const r=await fetch('/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+    const d=await r.json();
+    const sol=(d.answer||'无结果').replace(/## (.+)/g,'<h2>$1</h2>').replace(/### (.+)/g,'<h3>$1</h3>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');
+    el.innerHTML=`<div class="card"><div class="card-title"><span class="ico">💡</span> AI 解决方案</div>
+      <div class="solution-box">${sol}</div>
+      ${d.contexts?.length?`<div style="margin-top:8px;font-size:12px;color:var(--tx3)">检索到 ${d.contexts.length} 条相关知识 · 相似度：${d.contexts.map(c=>(c.similarity*100).toFixed(0)+'%').join(', ')}</div>`:''}
+    </div>`;
+  }catch(e){el.innerHTML='<div style="color:var(--red)">查询失败: '+e.message+'</div>';}
+}
+
+// ════════════════════════════════
+//  工具函数
+// ════════════════════════════════
+function fmtTime(ts) {
+  if(!ts) return '-';
+  try{return new Date(ts).toLocaleString('zh-CN',{hour12:false});}catch(e){return ts;}
+}
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
